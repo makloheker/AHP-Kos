@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AHP - Pemilihan Kos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <nav>
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('admin') }}">Admin</a>
+  </nav>
+
+  <div class="card">
+    <h1>AHP - Pemilihan Kos Mahasiswa</h1>
+    <p class="small">Kriteria: <b>Lokasi</b>, <b>Biaya</b>, <b>Fasilitas</b>. Subkriteria sesuai kategori dropdown.</p>
+  </div>
+
+  {% if msg %}
+  <div class="card"><p class="{{ 'success' if ok else 'error' }}"><b>{{ msg }}</b></p></div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Tambah Alternatif Kos</h2>
+    <form method="post" action="{{ url_for('add_alternatif') }}">
+      <div class="grid grid-2">
+        <div class="input-pair">
+          <label>Nama Kos</label>
+          <input type="text" name="nama" placeholder="Contoh: Kos Mawar 12" required />
+        </div>
+        <div class="input-pair">
+          <label>Lokasi</label>
+          <select name="lokasi" required>
+            <option value="< 1 KM">&lt; 1 KM</option>
+            <option value="1-2 KM">1–2 KM</option>
+            <option value="> 2 KM">&gt; 2 KM</option>
+          </select>
+        </div>
+        <div class="input-pair">
+          <label>Biaya</label>
+          <select name="biaya" required>
+            <option value="< 500 ribu">&lt; 500 ribu</option>
+            <option value="500 ribu-1 jt">500 ribu – 1 jt</option>
+            <option value="> 1 jt">&gt; 1 jt</option>
+          </select>
+        </div>
+        <div>
+          <label>Fasilitas</label>
+          <select name="fasilitas" required>
+            <option value="Sangat lengkap">Sangat lengkap</option>
+            <option value="Lengkap">Lengkap</option>
+            <option value="Kurang lengkap">Kurang lengkap</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button type="submit">➕ Tambah Alternatif</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Alternatif & Skor</h2>
+    {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Nama Kos</th>
+          <th>Lokasi</th><th>Biaya</th><th>Fasilitas</th>
+          <th>Skor Total</th><th>Peringkat</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><span class="badge">{{ r.nama }}</span></td>
+          <td>{{ r.lokasi_kat }}</td>
+          <td>{{ r.biaya_kat }}</td>
+          <td>{{ r.fasilitas_kat }}</td>
+          <td><b>{{ "%.4f"|format(r.skor_total) }}</b></td>
+          <td>{{ r.rank }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_alternatif') }}" onsubmit="return confirm('Hapus alternatif ini?')">
+              <input type="hidden" name="id" value="{{ r.id }}"/>
+              <button type="submit" style="background:#ef4444">Hapus</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="small">Belum ada alternatif. Tambahkan di atas.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Bobot Saat Ini (ringkas)</h2>
+    <p><b>Kriteria:</b> Lokasi {{ weights.kriteria[0]|round(4) }}, Biaya {{ weights.kriteria[1]|round(4) }}, Fasilitas {{ weights.kriteria[2]|round(4) }}</p>
+  </div>
+</div>
+</body>
+</html>

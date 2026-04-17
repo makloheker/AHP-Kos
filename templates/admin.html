@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin AHP - Kos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <nav>
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('admin') }}">Admin</a>
+  </nav>
+
+  <div class="card">
+    <h1>Admin - Perbandingan Berpasangan (AHP)</h1>
+    <p class="small">Skala Saaty: 1 (sama penting), 3 (cukup lebih penting), 5 (lebih penting), 7 (sangat lebih penting), 9 (ekstrem). Nilai kebalikan adalah 1/angka tersebut.</p>
+  </div>
+
+  {% if msg %}
+  <div class="card"><p class="{{ 'success' if ok else 'error' }}"><b>{{ msg }}</b></p></div>
+  {% endif %}
+
+  <form method="post">
+    <div class="card">
+      <h2>1) Kriteria Utama</h2>
+      <div class="grid grid-2">
+        <div class="input-pair">
+          <label>Lokasi vs Biaya</label>
+          <input type="text" name="k_Lokasi_Biaya" value="{{ pairs.get(('kriteria','Lokasi','Biaya'), 3) }}" />
+        </div>
+        <div class="input-pair">
+          <label>Lokasi vs Fasilitas</label>
+          <input type="text" name="k_Lokasi_Fasilitas" value="{{ pairs.get(('kriteria','Lokasi','Fasilitas'), 5) }}" />
+        </div>
+        <div class="input-pair">
+          <label>Biaya vs Fasilitas</label>
+          <input type="text" name="k_Biaya_Fasilitas" value="{{ pairs.get(('kriteria','Biaya','Fasilitas'), 3) }}" />
+        </div>
+      </div>
+      <p class="small">CR saat ini: <b>{{ crs['kriteria']|round(4) }}</b> (disarankan &lt; 0.10)</p>
+    </div>
+
+    <div class="card">
+      <h2>2) Subkriteria - Lokasi</h2>
+      <div class="grid grid-2">
+        <div>
+          <label>&lt; 1 KM vs 1–2 KM</label>
+          <input type="text" name="l_< 1 KM_1–2 KM" value="{{ pairs.get(('lokasi','< 1 KM','1–2 KM'), 3) }}" />
+        </div>
+        <div>
+          <label>&lt; 1 KM vs &gt; 2 KM</label>
+          <input type="text" name="l_< 1 KM_> 2 KM" value="{{ pairs.get(('lokasi','< 1 KM','> 2 KM'), 7) }}" />
+        </div>
+        <div>
+          <label>1–2 KM vs &gt; 2 KM</label>
+          <input type="text" name="l_1–2 KM_> 2 KM" value="{{ pairs.get(('lokasi','1–2 KM','> 2 KM'), 5) }}" />
+        </div>
+      </div>
+      <p class="small">CR saat ini: <b>{{ crs['lokasi']|round(4) }}</b></p>
+    </div>
+
+    <div class="card">
+      <h2>3) Subkriteria - Biaya</h2>
+      <div class="grid grid-2">
+        <div>
+          <label>&lt; 500 ribu vs 500 ribu – 1 jt</label>
+          <input type="text" name="b_< 500 ribu_500 ribu – 1 jt" value="{{ pairs.get(('biaya','< 500 ribu','500 ribu – 1 jt'), 5) }}" />
+        </div>
+        <div>
+          <label>&lt; 500 ribu vs &gt; 1 jt</label>
+          <input type="text" name="b_< 500 ribu_> 1 jt" value="{{ pairs.get(('biaya','< 500 ribu','> 1 jt'), 9) }}" />
+        </div>
+        <div>
+          <label>500 ribu – 1 jt vs &gt; 1 jt</label>
+          <input type="text" name="b_500 ribu – 1 jt_> 1 jt" value="{{ pairs.get(('biaya','500 ribu – 1 jt','> 1 jt'), 5) }}" />
+        </div>
+      </div>
+      <p class="small">CR saat ini: <b>{{ crs['biaya']|round(4) }}</b></p>
+    </div>
+
+    <div class="card">
+      <h2>4) Subkriteria - Fasilitas</h2>
+      <div class="grid grid-2">
+        <div>
+          <label>Sangat lengkap vs Lengkap</label>
+          <input type="text" name="f_Sangat lengkap_Lengkap" value="{{ pairs.get(('fasilitas','Sangat lengkap','Lengkap'), 3) }}" />
+        </div>
+        <div>
+          <label>Sangat lengkap vs Kurang lengkap</label>
+          <input type="text" name="f_Sangat lengkap_Kurang lengkap" value="{{ pairs.get(('fasilitas','Sangat lengkap','Kurang lengkap'), 7) }}" />
+        </div>
+        <div>
+          <label>Lengkap vs Kurang lengkap</label>
+          <input type="text" name="f_Lengkap_Kurang lengkap" value="{{ pairs.get(('fasilitas','Lengkap','Kurang lengkap'), 5) }}" />
+        </div>
+      </div>
+      <p class="small">CR saat ini: <b>{{ crs['fasilitas']|round(4) }}</b></p>
+    </div>
+
+    <div class="card">
+      <button type="submit">Simpan & Hitung Ulang Bobot</button>
+    </div>
+  </form>
+
+  <div class="card">
+  <h2>📊 Detail Perhitungan AHP</h2>
+
+  {% for key, data in analysis.items() %}
+  <div class="analysis-block">
+    <h3 style="margin-top:12px">{{ key|capitalize }}</h3>
+
+    <p class="small">CR = <b>{{ data.cr|round(4) }}</b> (≤0.10 disarankan)</p>
+
+    <!-- Matriks -->
+    <table class="matrix-table">
+      <thead>
+        <tr><th></th>
+          {% for l in data.labels %}
+            <th>{{ l }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+       {% for i in range(data.labels|length) %}
+      <tr>
+        <th>{{ data.labels[i] }}</th>
+        {% for j in range(data.labels|length) %}
+          <td>{{ "%.4f"|format(data.matrix[i][j]) }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+
+      </tbody>
+    </table>
+
+    <!-- GM & Weights -->
+    <table class="matrix-table" style="margin-top:10px;">
+      <thead>
+        <tr><th>Kriteria</th><th>Geometric Mean</th><th>Bobot (Prioritas)</th></tr>
+      </thead>
+      <tbody>
+        {% for i in range(data.labels|length) %}
+<tr>
+  <td>{{ data.labels[i] }}</td>
+  <td>{{ "%.4f"|format(data.geom[i]) }}</td>
+  <td><b>{{ "%.4f"|format(data.weights[i]) }}</b></td>
+</tr>
+{% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+</div>
+
+
+  <div class="card">
+    <h2>Bobot Saat Ini</h2>
+    <p><b>Kriteria:</b> Lokasi {{ weights.kriteria[0]|round(4) }}, Biaya {{ weights.kriteria[1]|round(4) }}, Fasilitas {{ weights.kriteria[2]|round(4) }}</p>
+    <p><b>Sub - Lokasi:</b> &lt;1KM {{ weights.lokasi[0]|round(4) }}, 1-2KM {{ weights.lokasi[1]|round(4) }}, &gt;2KM {{ weights.lokasi[2]|round(4) }}</p>
+    <p><b>Sub - Biaya:</b> &lt;500rb {{ weights.biaya[0]|round(4) }}, 500rb-1jt {{ weights.biaya[1]|round(4) }}, &gt;1jt {{ weights.biaya[2]|round(4) }}</p>
+    <p><b>Sub - Fasilitas:</b> S. lengkap {{ weights.fasilitas[0]|round(4) }}, Lengkap {{ weights.fasilitas[1]|round(4) }}, Kurang {{ weights.fasilitas[2]|round(4) }}</p>
+  </div>
+</div>
+</body>
+</html>

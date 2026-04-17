@@ -1,0 +1,21 @@
+body { font-family: "Segoe UI", Arial, sans-serif; background: #f8fafc; margin:0; }
+.container { max-width: 1080px; margin: 0 auto; padding: 24px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+h1,h2 { margin: 0 0 12px; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; }
+label { display:block; margin: 6px 0 4px; font-weight: 600; }
+input[type=text], select { width: 95%; padding: 10px; border:1px solid #cbd5e1; border-radius: 8px; }
+button { background:#2563eb; color:#fff; border:none; padding:10px 14px; border-radius: 10px; cursor:pointer; }
+button:hover { background:#1d4ed8; }
+table { width:100%; border-collapse: collapse; }
+th, td { border-bottom:1px solid #e5e7eb; padding:10px; text-align:left; }
+.badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; background:#eef2ff; color:#3730a3; }
+.grid { display:grid; gap:16px; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.small { font-size:12px; color:#64748b; }
+.success { color:#059669; }
+.error { color:#dc2626; }
+nav a { margin-right: 12px; text-decoration:none; color:#2563eb; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background:#f1f5f9; padding: 6px 10px; border-radius:8px; }
+
